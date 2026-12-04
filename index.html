@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>CHROMA 320416 | Reactive Dyes Export Atelier</title>
+<style>
+  :root {
+    --obsidian: #070812;
+    --indigo: #101324;
+    --indigo-2: #161a31;
+    --indigo-3: #202646;
+    --magenta: #d9468f;
+    --magenta-hi: #f472b6;
+    --cyan: #38bdf8;
+    --gold: #f5b971;
+    --pearl: #f8fafc;
+    --muted: #9ca3af;
+    --border: rgba(217, 70, 143, 0.24);
+    --border-hi: rgba(245, 185, 113, 0.56);
+    --grn-bg: rgba(20, 184, 166, 0.16);
+    --grn-tx: #5eead4;
+    --red-bg: rgba(244, 63, 94, 0.16);
+    --red-tx: #fda4af;
+    --blu-bg: rgba(56, 189, 248, 0.15);
+    --blu-tx: #7dd3fc;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--obsidian);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(217, 70, 143, 0.16) 0%, transparent 44%),
+      radial-gradient(circle at 90% 8%, rgba(56, 189, 248, 0.13) 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(245, 185, 113, 0.10) 0%, transparent 55%);
+    background-attachment: fixed;
+    color: var(--pearl);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sum-val, .mkt-score, .num, input[type="number"] {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    letter-spacing: -0.02em;
+  }
+
+  /* === PRISMATIC NAVBAR === */
+  header {
+    background: rgba(7, 8, 18, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 28px;
+    position: relative; z-index: 60;
+  }
+  .header-inner {
+    max-width: 1240px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--magenta) 0%, #6366f1 55%, var(--cyan) 100%);
+    border: 1px solid rgba(255,255,255,0.28);
+    display: grid; place-items: center; font-weight: 800; font-size: 0.92rem; color: #fff;
+    box-shadow: 0 4px 20px rgba(217, 70, 143, 0.42);
+  }
+  header h1 {
+    margin: 0; font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.48rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pearl);
+  }
+  header p { margin: 1px 0 0; color: var(--muted); font-size: 0.76rem; letter-spacing: 0.03em; }
+  .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    background: var(--indigo-2); border: 1px solid var(--border);
+    color: var(--gold); padding: 5px 13px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .curr-toggle { display: inline-flex; background: var(--indigo); border-radius: 999px; padding: 3px; border: 1px solid var(--border); }
+  .curr-btn {
+    border: none; background: transparent; color: var(--muted); padding: 5px 13px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.2s var(--ease-expo);
+  }
+  .curr-btn.active {
+    background: linear-gradient(135deg, var(--magenta) 0%, var(--gold) 100%);
+    color: #070812; box-shadow: 0 2px 12px rgba(217, 70, 143, 0.45);
+  }
+
+  /* === EDITORIAL CHROMATIC HERO SPLIT === */
+  .hero-wrap { max-width: 1240px; margin: 20px auto 0; padding: 0 20px; }
+  .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; }
+  .hero-left {
+    background: linear-gradient(145deg, var(--indigo-2) 0%, var(--indigo) 100%);
+    border: 1px solid var(--border); border-radius: 28px 8px 28px 8px;
+    padding: 36px 38px; display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+    animation: heroSlideIn 0.75s var(--ease-expo) both;
+  }
+  .hero-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .hero-title {
+    margin: 0 0 14px; font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2.85rem; line-height: 1.02; font-weight: 700; letter-spacing: -0.01em; color: var(--pearl);
+  }
+  .hero-title em {
+    background: linear-gradient(90deg, var(--magenta-hi), var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-style: italic;
+  }
+  .hero-desc { margin: 0 0 24px; color: var(--muted); font-size: 0.92rem; max-width: 48ch; }
+  .hero-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .cta-pill {
+    border: none; border-radius: 999px;
+    background: linear-gradient(135deg, var(--magenta) 0%, #9333ea 55%, var(--gold) 100%);
+    background-size: 180% 180%;
+    color: #fff; padding: 11px 25px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(217, 70, 143, 0.38);
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, background-position 0.35s ease;
+  }
+  .cta-pill:hover { transform: translateY(-3px) scale(1.02); background-position: 100% 50%; box-shadow: 0 14px 32px rgba(217, 70, 143, 0.5); }
+  .cta-ghost {
+    border: 1px solid var(--border-hi); border-radius: 999px; background: transparent;
+    color: var(--pearl); padding: 10px 20px; font-weight: 600; font-size: 0.84rem; cursor: pointer; transition: all 0.22s ease;
+  }
+  .cta-ghost:hover { background: rgba(217, 70, 143, 0.16); transform: translateY(-2px); }
+
+  /* Luminous Dye-Dispersion Telemetry Card */
+  .hero-right {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(217, 70, 143, 0.34) 0%, transparent 50%),
+      radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.28) 0%, transparent 52%),
+      radial-gradient(circle at 75% 22%, rgba(245, 185, 113, 0.22) 0%, transparent 45%),
+      linear-gradient(150deg, #161b33 0%, #0b0d1a 100%);
+    border: 1px solid var(--border); border-radius: 8px 28px 8px 28px; padding: 28px;
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55); animation: heroSlideIn 0.75s var(--ease-expo) 0.1s both;
+  }
+  .chroma-frame { position: absolute; inset: 12px; border: 1.5px dashed rgba(245, 185, 113, 0.28); border-radius: 4px 22px 4px 22px; pointer-events: none; }
+  .hero-orb {
+    position: absolute; right: -30px; bottom: -30px; width: 250px; height: 250px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(217, 70, 143, 0.28) 0%, rgba(56, 189, 248, 0.12) 55%, transparent 72%);
+    animation: orbBreath 6.5s ease-in-out infinite alternate; pointer-events: none;
+  }
+  @keyframes orbBreath { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.18); opacity: 1; } }
+  @keyframes heroSlideIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+  .trust-strip {
+    margin-top: 16px; background: var(--indigo); border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;
+    animation: heroSlideIn 0.75s var(--ease-expo) 0.18s both;
+  }
+  .trust-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .trust-icon { font-size: 1.25rem; color: var(--gold); }
+  .trust-title { font-size: 0.86rem; font-weight: 700; color: var(--pearl); }
+  .trust-sub { font-size: 0.76rem; color: var(--muted); }
+
+  /* === FROSTED STICKY KPI BAR === */
+  .summary-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 8, 18, 0.86); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    padding: 11px 20px; margin-top: 18px;
+  }
+  .summary-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .sum-item {
+    background: var(--indigo); border: 1px solid var(--border); border-top: 2px solid var(--magenta);
+    border-radius: 12px; padding: 9px 12px;
+    transition: transform 0.25s var(--ease-expo), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .sum-item:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+  .sum-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+  .sum-val { font-size: 1.05rem; font-weight: 700; color: var(--pearl); margin-top: 2px; }
+  .sum-delta { font-size: 0.69rem; font-weight: 600; margin-top: 1px; color: var(--muted); }
+  .sum-val.pos, .pos { color: var(--grn-tx); }
+  .sum-val.neg, .neg { color: var(--red-tx); }
+  .sum-val.pop { animation: kpiPulse 0.38s var(--ease-spring); }
+  @keyframes kpiPulse { 0% { transform: scale(1); } 45% { transform: scale(1.06); color: var(--gold); } 100% { transform: scale(1); } }
+
+  /* === STEP NAV & PRISMATIC PROGRESS === */
+  nav.steps { max-width: 1240px; margin: 18px auto 0; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+  .step-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .step-btn {
+    border: 1px solid var(--border); background: var(--indigo); color: var(--muted);
+    padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.82rem; transition: all 0.22s var(--ease-expo);
+  }
+  .step-btn:hover { color: var(--pearl); border-color: var(--magenta-hi); transform: translateY(-2px); }
+  .step-btn.active {
+    background: linear-gradient(135deg, var(--magenta) 0%, #9333ea 100%);
+    color: #fff; font-weight: 700; border-color: transparent; box-shadow: 0 4px 16px rgba(217, 70, 143, 0.45);
+  }
+  .act-btn {
+    border: 1px solid var(--border); background: var(--indigo); color: var(--pearl);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; font-weight: 600; transition: all 0.2s ease;
+  }
+  .act-btn:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
+
+  .step-progress-wrap { max-width: 1240px; margin: 12px auto 0; padding: 0 20px; }
+  .step-progress-track { width: 100%; height: 4px; background: var(--indigo-3); border-radius: 999px; overflow: hidden; }
+  .step-progress-fill {
+    height: 100%; width: 16.66%;
+    background: linear-gradient(90deg, var(--magenta), var(--gold), var(--cyan), var(--magenta));
+    background-size: 200% 100%; animation: shimmer 3.5s linear infinite;
+    border-radius: 999px; transition: width 0.5s var(--ease-expo);
+  }
+  @keyframes shimmer { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+
+  /* === MAIN & IRIDESCENT SPOTLIGHT CARDS === */
+  main { max-width: 1240px; margin: 16px auto 56px; padding: 0 20px; }
+  .notice {
+    background: rgba(217, 70, 143, 0.11); border: 1px solid rgba(245, 185, 113, 0.34); color: #f1f5f9;
+    padding: 11px 16px; border-radius: 12px; font-size: 0.83rem; margin-bottom: 18px;
+  }
+  .notice strong { color: var(--gold); }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+  .card {
+    background: linear-gradient(160deg, var(--indigo-2) 0%, var(--indigo) 100%);
+    border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px;
+    position: relative; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    transition: border-color 0.25s ease, transform 0.3s var(--ease-expo), box-shadow 0.3s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(244, 114, 182, 0.11), transparent 60%);
+    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+  }
+  .card:hover::before { opacity: 1; }
+  .card:hover { border-color: var(--border-hi); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52); }
+  .card h2 { margin: 0 0 10px; font-size: 1.12rem; color: var(--pearl); font-weight: 700; }
+  .card h3 { margin: 0 0 6px; font-size: 0.76rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+
+  .step-panel.active .card { animation: panelRise 0.48s var(--ease-expo) both; }
+  .step-panel.active .grid-2 > .card:nth-child(2) { animation-delay: 0.07s; }
+  .step-panel.active > .card:nth-of-type(2) { animation-delay: 0.14s; }
+  @keyframes panelRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .mkt-card {
+    background: var(--indigo); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px;
+    cursor: pointer; position: relative; transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .mkt-card:hover { transform: translateY(-4px); border-color: var(--magenta-hi); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+  .mkt-card.selected {
+    background: linear-gradient(180deg, #211d3f 0%, #14172d 100%);
+    border-color: var(--gold); box-shadow: 0 10px 28px rgba(217, 70, 143, 0.32); transform: translateY(-2px);
+  }
+  .mkt-score { font-size: 1.45rem; font-weight: 800; color: var(--gold); }
+  .mkt-tag {
+    position: absolute; top: 10px; right: 10px; font-size: 0.66rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; background: var(--grn-bg); color: var(--grn-tx); border: 1px solid rgba(94,234,212,0.3);
+  }
+
+  .cluster-card {
+    background: var(--indigo); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer;
+    transition: all 0.22s var(--ease-expo);
+  }
+  .cluster-card:hover { transform: translateY(-3px); border-color: var(--magenta-hi); }
+  .cluster-card.active { border-color: var(--gold); background: var(--indigo-3); }
+
+  .form-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+  .form-row label { font-size: 0.85rem; font-weight: 600; color: var(--pearl); flex: 1; min-width: 170px; }
+  .input-combo { display: flex; align-items: center; gap: 8px; }
+  .form-row input[type="number"] {
+    width: 108px; padding: 6px 9px; background: #090b17; color: var(--pearl);
+    border: 1px solid var(--border); border-radius: 8px; font-size: 0.86rem; text-align: right; font-weight: 700;
+  }
+  .form-row input[type="number"]:focus { outline: none; border-color: var(--gold); }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 122px; height: 5px;
+    border-radius: 999px; background: var(--indigo-3); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--magenta-hi), var(--gold)); border: 2px solid var(--pearl);
+    box-shadow: 0 2px 10px rgba(217, 70, 143, 0.5); transition: transform 0.18s var(--ease-spring);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.22); }
+
+  .preset-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .preset-btn {
+    border: 1px solid var(--border-hi); background: var(--indigo); color: var(--pearl);
+    padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    background: linear-gradient(135deg, var(--magenta) 0%, #9333ea 100%); color: #fff; border-color: transparent;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 8px 11px; text-align: left; }
+  th { background: #0b0d1a; color: var(--gold); font-weight: 700; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.06em; }
+  tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }
+  tbody tr { transition: background 0.18s ease; }
+  tbody tr:hover td { background: rgba(217, 70, 143, 0.14) !important; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .pill.grn { background: var(--grn-bg); color: var(--grn-tx); }
+  .pill.red { background: var(--red-bg); color: var(--red-tx); }
+  .pill.blu { background: var(--blu-bg); color: var(--blu-tx); }
+
+  .bar-track { width: 100%; height: 11px; background: var(--indigo-3); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.55s var(--ease-expo); }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+    cursor: pointer; background: var(--indigo); transition: all 0.2s var(--ease-expo);
+  }
+  .check-item:hover { transform: translateX(4px); border-color: var(--magenta-hi); }
+  .check-item.done { background: rgba(20, 184, 166, 0.12); border-color: rgba(94, 234, 212, 0.45); }
+  .check-item input { margin-top: 3px; accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+
+  .step-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .nav-pill {
+    border: none; background: linear-gradient(135deg, var(--magenta) 0%, #9333ea 100%);
+    color: #fff; padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .nav-pill.sec { background: var(--indigo); border: 1px solid var(--border); color: var(--pearl); font-weight: 600; }
+  .nav-pill:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(217, 70, 143, 0.4); }
+  .nav-pill:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg polyline { stroke-dasharray: 900; stroke-dashoffset: 0; animation: drawLine 0.85s var(--ease-expo) both; }
+  @keyframes drawLine { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
+  svg rect { transition: width 0.5s var(--ease-expo), opacity 0.2s ease; }
+
+  @media (max-width: 960px) {
+    .hero-grid, .trust-strip, .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero-title { font-size: 2.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-lockup">
+      <div class="brand-mark">32</div>
+      <div>
+        <h1>CHROMA 320416</h1>
+        <p>India Reactive Dyes &amp; Textile Preparations &bull; Export Decision Lab</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="curr-toggle" title="Toggle display currency">
+        <button class="curr-btn active" id="btn-usd" onclick="setCurrency('USD')">USD ($)</button>
+        <button class="curr-btn" id="btn-inr" onclick="setCurrency('INR')">INR (₹)</button>
+      </div>
+      <div class="badge">HS 320416 &bull; India #1 Global</div>
+    </div>
+  </div>
+</header>
+
+<section class="hero-wrap">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-eyebrow">India Export Business Model &bull; HS 320416</div>
+      <h2 class="hero-title"><em>CHROMATIC</em> ALCHEMY,<br/>ENGINEERED IN INDIA.</h2>
+      <p class="hero-desc">ZDHC MRSL v3.1 Level-3 reactive dyes synthesized in Gujarat's ZLD-compliant Vatva, Ankleshwar &amp; Vapi clusters. India is the <strong>undisputed #1 global exporter ($645M, 42.4% share)</strong> with an extraordinary <strong>RCA of 24.20</strong>—simulate markets, drum volumes &amp; margins below.</p>
+      <div class="hero-cta-row">
+        <button class="cta-pill" onclick="showStep(3);document.querySelector('nav.steps').scrollIntoView({behavior:'smooth'});">Explore Market Board &rarr;</button>
+        <button class="cta-ghost" onclick="showStep(5);document.querySelector('nav.steps').scrollIntoView({behavior:'smooth'});">Run Stress Test</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="chroma-frame"></div>
+      <div class="hero-orb"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;">
+        <span class="badge" style="background:rgba(7,8,18,0.68);">ZDHC MRSL v3.1 Level 3</span>
+        <span style="font-size:0.78rem;color:var(--gold);font-weight:700;">OEC &amp; WITS Comtrade 2024</span>
+      </div>
+      <div style="position:relative;z-index:2;margin:18px 0;">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);">Revealed Comparative Advantage</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:3.2rem;font-weight:800;color:var(--pearl);line-height:1.05;">RCA 24.20</div>
+        <div style="font-size:0.84rem;color:#e2e8f0;margin-top:4px;">$645.0M India Exports (#1) &middot; 42.4% Global Share &middot; –23.4% vs China/Korea</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:2;">
+        <span class="pill grn">Indonesia #1 (0% AIFTA)</span>
+        <span class="pill blu">OEKO-TEX ECO PASSPORT</span>
+      </div>
+    </div>
+  </div>
+  <div class="trust-strip">
+    <div class="trust-item">
+      <div class="trust-icon">&#9733;</div>
+      <div class="trust-title">#1 Global Exporter</div>
+      <div class="trust-sub">$645M exports (3× larger than #2 China)</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">&#9878;</div>
+      <div class="trust-title">0% AIFTA &amp; SAFTA Edge</div>
+      <div class="trust-sub">Duty-free entry into Indonesia &amp; Bangladesh</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">&#10003;</div>
+      <div class="trust-title">ZLD &amp; ZDHC Certified</div>
+      <div class="trust-sub">Azo-free, low-aniline, spectrophotometer QA</div>
+    </div>
+  </div>
+</section>
+
+<div class="summary-bar">
+  <div class="summary-grid">
+    <div class="sum-item">
+      <div class="sum-label">Chosen Market</div>
+      <div class="sum-val" id="sum-market">Indonesia</div>
+      <div class="sum-delta" id="sum-mkt-sub">Rank #1 &middot; 0% AIFTA</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">Feasible Volume</div>
+      <div class="sum-val" id="sum-vol">180,000 kg</div>
+      <div class="sum-delta" id="sum-vol-sub">Supply capped</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">Year 1 Revenue</div>
+      <div class="sum-val" id="sum-rev">$828,000</div>
+      <div class="sum-delta" id="sum-rev-delta">Baseline</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">Operating Profit</div>
+      <div class="sum-val pos" id="sum-profit">$88,172</div>
+      <div class="sum-delta" id="sum-prof-delta">Baseline</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">Break-Even Vol.</div>
+      <div class="sum-val" id="sum-bep">99,913 kg</div>
+      <div class="sum-delta" id="sum-bep-sub">55.5% of Y1 vol.</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">Worst-Case Profit</div>
+      <div class="sum-val neg" id="sum-worst">-$101,758</div>
+      <div class="sum-delta" id="sum-worst-sub">Combined shock</div>
+    </div>
+  </div>
+</div>
+
+<nav class="steps">
+  <div class="step-tabs">
+    <button class="step-btn active" onclick="showStep(1)">01 &middot; Product &amp; Code</button>
+    <button class="step-btn" onclick="showStep(2)">02 &middot; India Edge</button>
+    <button class="step-btn" onclick="showStep(3)">03 &middot; Market Choice</button>
+    <button class="step-btn" onclick="showStep(4)">04 &middot; How Much</button>
+    <button class="step-btn" onclick="showStep(5)">05 &middot; Money &amp; Risk</button>
+    <button class="step-btn" onclick="showStep(6)">06 &middot; Access &amp; Plan</button>
+  </div>
+  <div class="action-btns">
+    <button class="act-btn" onclick="resetDefaults()">&#8635; Reset Baseline</button>
+  </div>
+</nav>
+<div class="step-progress-wrap">
+  <div class="step-progress-track"><div class="step-progress-fill" id="step-progress-fill"></div></div>
+</div>
+
+<main>
+  <div class="notice">
+    <strong>Populated Evidence Baseline:</strong> Built from <strong>OEC &amp; WITS UN Comtrade 2024</strong> (India #1 at $645M / WITS $602.5M &amp; 161,421 MT; World $1.52B; <strong>RCA 24.20</strong>; Bangladesh $283M, Turkey $184.5M, China $94.5M, Indonesia $65.0M, Brazil $50.2M), <strong>MEIDB / SolGravitas Sep 2026</strong>, and <strong>RBI/FBIL FX (INR 92.9318/USD)</strong>. Every control recalculates live.
+  </div>
+
+  <!-- STEP 1 -->
+  <section id="step-1" class="step-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h3>01 &middot; Product &amp; Harmonized System Code</h3>
+        <h2>HS 320416 — Reactive Dyes &amp; Preparations</h2>
+        <p class="muted">Official WCO 6-digit scope: <em>Synthetic organic colouring matter — reactive dyes and preparations based thereon (forming covalent bonds with cotton, viscose &amp; cellulose fibres).</em></p>
+        <ul>
+          <li><strong>Indian 8-Digit Lines:</strong> <code>32041610</code> (Reactive Yellows), <code>32041630</code> (Reactive Reds), <code>32041650</code> (Reactive Blues), <code>32041680</code> (Reactive Blacks — incl. Black 5).</li>
+          <li><strong>Indian Chemical Clusters:</strong> Vatva/Naroda GIDC Ahmedabad, Ankleshwar/Panoli GIDC &amp; Vapi GIDC (Gujarat produces ~80% of India's reactive dyes), Tarapur MIDC (Maharashtra).</li>
+          <li><strong>Export Standard:</strong> ZDHC MRSL v3.1 Level 3, OEKO-TEX ECO PASSPORT, spectrophotometric shade tolerance ΔE &lt; 0.5, 25 kg UN-certified HDPE drums.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Interactive National Tariff Line Inspector</h3>
+        <h2>Click Any Row to Jump to That Market's Access Panel</h2>
+        <table>
+          <thead><tr><th>Market</th><th>HS 6-Digit</th><th>Tariff / Agreement Focus</th></tr></thead>
+          <tbody>
+            <tr style="cursor:pointer;" onclick="selectMarket('indonesia');showStep(6);"><td><strong>Indonesia</strong></td><td>320416</td><td>5.0% MFN → <strong>0.0% AIFTA Form AI Free</strong></td></tr>
+            <tr style="cursor:pointer;" onclick="selectMarket('bangladesh');showStep(6);"><td><strong>Bangladesh</strong></td><td>320416</td><td>5.0% MFN → <strong>0.0%–5.0% SAFTA</strong> (#1 Importer)</td></tr>
+            <tr style="cursor:pointer;" onclick="selectMarket('brazil');showStep(6);"><td><strong>Brazil</strong></td><td>320416</td><td>12.6% MFN → 10.1% (India–Mercosur PTA)</td></tr>
+            <tr style="cursor:pointer;" onclick="selectMarket('china');showStep(6);"><td><strong>China</strong></td><td>320416</td><td>6.5% MFN → 4.5%–6.5% (APTA; 40.7% IN share)</td></tr>
+            <tr style="cursor:pointer;" onclick="selectMarket('turkey');showStep(6);"><td><strong>Turkey</strong></td><td>320416</td><td>6.5% MFN (KKDIK REACH; 64.5% IN share)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Interactive Dye-Bath, HDPE Drum &amp; Container Load Converter</h3>
+      <h2>Convert Between Dye Weight (kg), 25 kg HDPE Drums, Cotton Dyed &amp; 20ft FCL</h2>
+      <div class="grid-3">
+        <div>
+          <div class="form-row"><label>Dye Shipment Weight (kg)</label><input type="number" id="conv-kg" value="15000" step="500" oninput="updateConv()"></div>
+          <div class="form-row"><label>Avg. Shade Depth (% o.w.f.)</label><input type="number" id="conv-owf" value="2.5" step="0.5" oninput="updateConv()"></div>
+        </div>
+        <div>
+          <div class="sum-label">Cotton Fabric Dyeing Capacity</div>
+          <div class="sum-val" id="conv-cotton">600 MT cotton</div>
+          <div class="muted" id="conv-drums">600 × 25 kg UN-certified HDPE drums</div>
+        </div>
+        <div>
+          <div class="sum-label">20ft Palletized FCL Load</div>
+          <div class="sum-val" id="conv-fcl">1.00 FCL</div>
+          <div class="muted">Assuming 15,000 kg (600 drums) per 20ft FCL</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step-2" class="step-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>02 &middot; Live RCA &amp; Scale Calculator (HS 320416)</h3>
+        <h2>Adjust Exports to Test India's #1 Global Comparative Advantage</h2>
+        <div class="form-row">
+          <label>India HS 320416 Exports (USD M)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-ind-exp" min="200" max="1000" step="10" value="645" oninput="syncVal('in-ind-exp',this.value)">
+            <input type="number" id="in-ind-exp" value="645" step="10" oninput="syncVal('sl-ind-exp',this.value)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>World HS 320416 Exports (USD M)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-wld-exp" min="1000" max="2500" step="20" value="1520" oninput="syncVal('in-wld-exp',this.value)">
+            <input type="number" id="in-wld-exp" value="1520" step="20" oninput="syncVal('sl-wld-exp',this.value)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>India All-Product World Share (Verified 2025)</label>
+          <input type="number" id="in-all-share" value="1.7532" step="0.0001" readonly style="background:rgba(20,184,166,0.16);color:#5eead4;border-color:rgba(94,234,212,0.35);font-weight:700;">
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+        <div class="grid-3">
+          <div><div class="sum-label">India HS 320416 Share</div><div class="sum-val" id="out-ind-share">42.43%</div></div>
+          <div><div class="sum-label">Calculated RCA</div><div class="sum-val pos" id="out-rca">24.20</div></div>
+          <div><div class="sum-label">RCA Verdict</div><div class="sum-val pos" id="out-rca-tag">Global Leader</div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="sum-label">Unit Value Advantage: India ($3.73/kg) vs. China/Korea Avg ($4.87/kg)</div>
+          <div class="bar-track" style="height:15px;margin-top:6px;">
+            <div class="bar-fill" style="width:76.6%;background:linear-gradient(90deg,var(--magenta),var(--gold),var(--cyan));"></div>
+          </div>
+          <div class="muted" style="margin-top:4px;">India holds a <strong>–23.4% cost advantage</strong> vs. China ($4.99/kg) &amp; South Korea ($4.75/kg).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Interactive Rival Exporter &amp; ESI Comparison</h3>
+        <h2>Top Global Exporters &amp; Destination Overlap (HS 320416)</h2>
+        <div id="rival-bars"></div>
+        <p class="muted" style="margin-top:10px;">Adjust any rival's Export Similarity Index (ESI %) below:</p>
+        <div class="grid-3" id="esi-inputs" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step-3" class="step-panel">
+    <div class="card">
+      <h3>03 &middot; Interactive Five-Market Decision Board</h3>
+      <h2>Select a Target Market Card &amp; Adjust Scorecard Weights</h2>
+      <div class="preset-bar">
+        <button class="preset-btn active" id="pre-bal" onclick="setWeights(25,30,20,25,'pre-bal')">Balanced (25/30/20/25)</button>
+        <button class="preset-btn" id="pre-gro" onclick="setWeights(15,45,20,20,'pre-gro')">Growth-Seeking (15/45/20/20)</button>
+        <button class="preset-btn" id="pre-rsk" onclick="setWeights(20,15,15,50,'pre-rsk')">Risk-Averse (20/15/15/50)</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <div class="form-row"><label>Size Weight (<span id="lbl-w-size">25</span>%)</label><input type="range" id="w-size" min="0" max="100" value="25" oninput="clearPresets();recalcAll()"></div>
+          <div class="form-row"><label>5Y Growth Weight (<span id="lbl-w-grow">30</span>%)</label><input type="range" id="w-grow" min="0" max="100" value="30" oninput="clearPresets();recalcAll()"></div>
+        </div>
+        <div>
+          <div class="form-row"><label>Unit Value Weight (<span id="lbl-w-uv">20</span>%)</label><input type="range" id="w-uv" min="0" max="100" value="20" oninput="clearPresets();recalcAll()"></div>
+          <div class="form-row"><label>Access Weight (<span id="lbl-w-acc">25</span>%)</label><input type="range" id="w-acc" min="0" max="100" value="25" oninput="clearPresets();recalcAll()"></div>
+        </div>
+      </div>
+      <div class="grid-5" id="market-cards"></div>
+      <p class="muted" style="margin-top:12px;" id="robustness-note"></p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Live Scorecard Robustness Visual</h3>
+        <h2>Current vs. Growth-Seeking vs. Risk-Averse</h2>
+        <div class="svg-wrap" id="scorecard-svg"></div>
+      </div>
+      <div class="card">
+        <h3>Selected Market Deep-Dive (<span id="deep-mkt-name">Indonesia</span>)</h3>
+        <h2>2024 Trade Profile &amp; Relative Strengths</h2>
+        <div id="deep-mkt-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="step-4" class="step-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>04 &middot; Bottom-Up Vatva GIDC Supply</h3>
+        <h2>Weekly Spray-Dried Dye Capacity</h2>
+        <div class="form-row">
+          <label>Weekly Supply (kg / week)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-wk-kg" min="1000" max="10000" step="250" value="4000" oninput="syncVal('in-wk-kg',this.value)">
+            <input type="number" id="in-wk-kg" value="4000" step="250" oninput="syncVal('sl-wk-kg',this.value)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Operating Weeks / Year</label>
+          <div class="input-combo">
+            <input type="range" id="sl-wks" min="12" max="52" step="1" value="45" oninput="syncVal('in-wks',this.value)">
+            <input type="number" id="in-wks" value="45" step="1" max="52" oninput="syncVal('sl-wks',this.value)">
+          </div>
+        </div>
+        <div class="form-row"><label>Bottom-Up Annual Capacity</label><strong id="out-bu-vol">180,000 kg</strong></div>
+        <p class="muted" id="out-bu-drums">At 25 kg/drum, 180,000 kg/yr = 7,200 UN-certified HDPE drums/yr.</p>
+      </div>
+
+      <div class="card">
+        <h3>Top-Down Market Cap Check</h3>
+        <h2>Target Market Share Scenario (<span id="vol-mkt-name">Indonesia</span>)</h2>
+        <div class="form-row">
+          <label>Selected Market Annual Imports (Tonnes)</label>
+          <input type="number" id="in-mkt-mt" value="13709" step="500" oninput="recalcAll()">
+        </div>
+        <div class="form-row">
+          <label>Target Year 1 Market Share (%)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-share" min="0.2" max="5.0" step="0.1" value="1.5" oninput="syncVal('in-share-pct',this.value)">
+            <input type="number" id="in-share-pct" value="1.5" step="0.1" oninput="syncVal('sl-share',this.value)">
+          </div>
+        </div>
+        <div class="form-row"><label>Top-Down Cap Volume</label><strong id="out-td-vol">205,635 kg</strong></div>
+        <div class="form-row"><label>Feasible Year 1 Volume (Lower of Both)</label><strong style="color:var(--gold);font-size:1.1rem;" id="out-feas-vol">180,000 kg</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Binding Constraint &amp; Container Load Visualizer</h3>
+      <h2>Bottom-Up Plant Capacity vs. Top-Down Market Cap</h2>
+      <div id="vol-gauge"></div>
+    </div>
+
+    <div class="card">
+      <h3>Indian Reactive Dye Cluster Selector</h3>
+      <h2>Click a Cluster to Apply Its Ex-Works Cost Directly to Step 5</h2>
+      <div class="grid-4" id="cluster-cards"></div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section id="step-5" class="step-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>05 &middot; Unit Economics &amp; Fixed Costs</h3>
+        <h2>Editable Revenue, Cost &amp; FX Inputs</h2>
+        <div class="form-row">
+          <label>Export Selling Price (USD / kg)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-price" min="3.00" max="8.00" step="0.10" value="4.60" oninput="syncVal('in-price',this.value)">
+            <input type="number" id="in-price" value="4.60" step="0.10" oninput="syncVal('sl-price',this.value)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>FX Rate (INR / USD — RBI 2 Dec 2026)</label>
+          <input type="number" id="in-fx" value="92.9318" step="0.10" oninput="recalcAll()">
+        </div>
+        <div class="form-row">
+          <label>Ex-Works Procurement Cost (USD / kg)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-proc" min="2.00" max="5.00" step="0.05" value="3.10" oninput="syncVal('in-proc',this.value)">
+            <input type="number" id="in-proc" value="3.10" step="0.05" oninput="syncVal('sl-proc',this.value)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>HDPE Drums, Sea Freight &amp; ZDHC QA (USD / kg)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-log" min="0.20" max="1.20" step="0.05" value="0.40" oninput="syncVal('in-log',this.value)">
+            <input type="number" id="in-log" value="0.40" step="0.05" oninput="syncVal('sl-log',this.value)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Annual Fixed Costs (USD / year)</label>
+          <div class="input-combo">
+            <input type="range" id="sl-fixed" min="40000" max="240000" step="5000" value="110000" oninput="syncVal('in-fixed',this.value)">
+            <input type="number" id="in-fixed" value="110000" step="5000" oninput="syncVal('sl-fixed',this.value)">
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
+        <div class="form-row"><label>Unit Contribution Margin</label><strong id="out-cm">$1.10 / kg (₹102 / kg)</strong></div>
+        <div class="form-row"><label>Break-Even Volume</label><strong id="out-bep-detail">99,913 kg / year</strong></div>
+        <div style="margin-top:10px;" id="unit-waterfall"></div>
+      </div>
+
+      <div class="card">
+        <h3>Live Break-Even &amp; Profit Chart</h3>
+        <h2>Revenue vs. Total Cost Across Volume</h2>
+        <div class="svg-wrap" id="bep-svg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Downside Stress Test Simulator</h3>
+      <h2>Interactive Pessimistic Shocks &amp; Profit Sensitivity</h2>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div class="form-row"><label>Worst-Case Price Shock (%)</label><input type="number" id="sh-price" value="-15" step="1" oninput="recalcAll()"></div>
+        <div class="form-row"><label>Worst-Case Volume Shock (%)</label><input type="number" id="sh-vol" value="-25" step="5" oninput="recalcAll()"></div>
+        <div class="form-row"><label>Worst-Case Cost Shock (%)</label><input type="number" id="sh-cost" value="10" step="1" oninput="recalcAll()"></div>
+      </div>
+      <table>
+        <thead><tr><th>Scenario</th><th>Stressed Volume</th><th>Unit Margin</th><th class="num">Operating Profit</th><th>Status</th></tr></thead>
+        <tbody id="stress-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section id="step-6" class="step-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>06 &middot; Market Access Screen (<span id="acc-mkt-name">Indonesia</span>)</h3>
+        <h2>Tariffs, NTMs &amp; Rival Duty Comparison</h2>
+        <div id="acc-details"></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+        <h3>Logistics Route &amp; Fallback</h3>
+        <div id="acc-route"></div>
+      </div>
+
+      <div class="card">
+        <h3>Interactive Pre-Shipment Compliance Tracker</h3>
+        <h2>Check Off Completed Milestones (<span id="ready-pct">0%</span> Ready)</h2>
+        <div class="bar-track" style="height:14px;margin-bottom:12px;">
+          <div class="bar-fill" id="ready-bar" style="width:0%;background:var(--gold);"></div>
+        </div>
+        <div id="checklist-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="step-footer">
+    <button class="nav-pill sec" id="btn-prev" onclick="stepDelta(-1)">&larr; Previous Step</button>
+    <span class="muted" id="step-indicator">Step 1 of 6 &bull; Use ← / → arrow keys to navigate</span>
+    <button class="nav-pill" id="btn-next" onclick="stepDelta(1)">Next Step &rarr;</button>
+  </div>
+</main>
+
+<script>
+const MARKETS = [
+  { id:"indonesia", name:"Indonesia", imp2019:52.0, imp2024:65.0, cagr:4.56, uv:4.74, indShare:41.5, importsMT:13709, size:2, grow:5, uvScore:3, acc:5,
+    tariff:"5.0% MFN | 0.0% India Preferential (AIFTA Form AI)",
+    rivals:"China 0% (ACFTA), South Korea 0% (AKFTA)",
+    ntms:"BPOM / SNI chemical import clearance, Form AI CoO, ZDHC MRSL v3.1, OEKO-TEX ECO PASSPORT.",
+    route:"Vatva Plant → Mundra / Nhava Sheva → Tanjung Priok / Surabaya (14–18 days sea transit).",
+    fallback:"If Indonesian apparel orders dip, redirect drums to Bangladesh ($283M #1 importer) or Brazil.",
+    checks:[
+      "ZDHC MRSL v3.1 Level 3 conformance & OEKO-TEX ECO PASSPORT certificate",
+      "AIFTA Form AI Certificate of Origin (for 0% Indonesia preferential duty)",
+      "16-section GHS Safety Data Sheet (SDS) & Spectrophotometer COA (ΔE < 0.5)",
+      "UN-certified 25 kg HDPE drums with moisture-barrier liner & non-DG declaration",
+      "CHEMEXCIL RCMC & Gujarat ZLD plant environmental compliance certificate"
+    ] },
+  { id:"bangladesh", name:"Bangladesh", imp2019:235.0, imp2024:283.0, cagr:3.79, uv:4.16, indShare:48.4, importsMT:68030, size:5, grow:3, uvScore:1, acc:5,
+    tariff:"5.0% MFN | 0.0%–5.0% India Preferential (SAFTA)",
+    rivals:"China 5.0% MFN, South Korea 5.0% MFN",
+    ntms:"BSTI / DoE chemical import permit, ZDHC MRSL v3.1 Level 3, GHS SDS, Benapole/Chattogram clearance.",
+    route:"Ahmedabad → Petrapole/Benapole land port or Mundra → Chattogram (8–12 days).",
+    fallback:"Scale knitwear & denim dye-houses in Gazipur / Narayanganj under confirmed LC.",
+    checks:[
+      "ZDHC MRSL v3.1 Level 3 & Azo-free lab test certificate",
+      "SAFTA Certificate of Origin & Bangladesh DoE / BSTI chemical clearance",
+      "16-section GHS SDS & batch Certificate of Analysis (strength ±2%)",
+      "UN-approved 25 kg HDPE drums palletized for Benapole / Chattogram",
+      "Confirmed irrevocable LC with ECGC credit insurance cover"
+    ] },
+  { id:"brazil", name:"Brazil", imp2019:41.0, imp2024:50.2, cagr:4.13, uv:4.87, indShare:51.8, importsMT:10317, size:1, grow:4, uvScore:4, acc:4,
+    tariff:"12.6% MFN | 10.1% India Preferential (India–Mercosur PTA)",
+    rivals:"China 12.6% MFN, Germany 12.6% MFN",
+    ntms:"ANVISA / IBAMA chemical registration, Portuguese GHS SDS, OEKO-TEX / GOTS v7.0.",
+    route:"Mundra / Nhava Sheva → Santos / Itajaí (28–34 days sea transit).",
+    fallback:"Target Santa Catarina & São Paulo cotton-knitting hubs with high-exhaustion RGB grades.",
+    checks:[
+      "Portuguese-language 16-section GHS SDS (ABNT NBR 14725)",
+      "Mercosur PTA Certificate of Origin & ANVISA/IBAMA importer clearance",
+      "ZDHC MRSL v3.1 & GOTS v7.0 / OEKO-TEX ECO PASSPORT",
+      "Batch COA (strength ±2%, moisture <5%) & CHEMEXCIL RCMC",
+      "25 kg HDPE drums with desiccant-protected FCL stuffing"
+    ] },
+  { id:"china", name:"China", imp2019:102.0, imp2024:94.5, cagr:-1.52, uv:9.26, indShare:40.7, importsMT:10208, size:3, grow:2, uvScore:5, acc:3,
+    tariff:"6.5% MFN | 4.5%–6.5% (APTA)",
+    rivals:"ASEAN 0% (ACFTA), South Korea 0–3% (CKFTA)",
+    ntms:"MEE Order 12 chemical registration, GB 18401 Azo-free compliance, Chinese GHS SDS.",
+    route:"Mundra / Nhava Sheva → Shanghai / Ningbo (16–20 days sea transit).",
+    fallback:"Supply specialty high-UV reactive dyes ($9+/kg) where India holds 40.7% import share.",
+    checks:[
+      "MEE Order 12 chemical compliance & GB 18401 Azo-free test report",
+      "Chinese-language GHS SDS & drum hazard labels",
+      "APTA Certificate of Origin & CHEMEXCIL RCMC",
+      "Spectrophotometer COA & ZDHC Level 3 conformance",
+      "UN-certified 25 kg HDPE drums"
+    ] },
+  { id:"turkey", name:"Turkey", imp2019:245.0, imp2024:184.5, cagr:-5.51, uv:4.40, indShare:62.2, importsMT:41910, size:4, grow:1, uvScore:2, acc:3,
+    tariff:"6.5% MFN",
+    rivals:"EU 0% (Customs Union), South Korea 0% (TR-KR FTA)",
+    ntms:"KKDIK (Turkey REACH) chemical registration, EU-aligned Azo-free & ZDHC MRSL v3.1, Turkish SDS.",
+    route:"Mundra / Nhava Sheva → Mersin / Ambarli (18–22 days sea transit).",
+    fallback:"Maintain legacy accounts (India holds 64.5% share) without over-investing during Turkish textile dip.",
+    checks:[
+      "KKDIK (Turkey REACH) Only Representative pre-registration / compliance",
+      "Turkish-language 16-section GHS SDS & ZDHC MRSL v3.1 certificate",
+      "Azo-free / aniline-free OEKO-TEX ECO PASSPORT test report",
+      "Batch COA & CHEMEXCIL RCMC",
+      "Confirmed LC / CAD terms with ECGC protection"
+    ] }
+];
+
+const RIVALS = [
+  { name:"China (#2)",       exp:209.0, esi:64, note:"WITS $200M @ $4.99/kg; strong in ASEAN & Korea" },
+  { name:"South Korea (#3)", exp:176.0, esi:52, note:"WITS $191M @ $4.75/kg; high-fastness specialties" },
+  { name:"Thailand (#4)",    exp:94.3,  esi:41, note:"WITS $94.3M @ $9.65/kg; MNC ASEAN plants" },
+  { name:"Turkey (#7)",      exp:42.9,  esi:36, note:"Regional EU/MENA dye formulator" },
+  { name:"Germany (#8)",     exp:40.4,  esi:25, note:"Ultra-premium $12.02/kg textile chemicals" }
+];
+
+const CLUSTERS = [
+  { id:"vatva",      name:"Vatva / Ahmedabad (GJ)", spec:"ZDHC L3 Black 5 & RGB High-Exh.", inrKg:288 },
+  { id:"ankleshwar", name:"Ankleshwar / Panoli (GJ)",spec:"Bifunctional ME/HE Reds & Blues",  inrKg:296 },
+  { id:"vapi",       name:"Vapi GIDC (GJ)",          spec:"Cold-Brand & Vinyl Sulphone Dyes", inrKg:282 },
+  { id:"tarapur",    name:"Tarapur MIDC (MH)",       spec:"Low-Salt & Digital Reactive Inks", inrKg:310 }
+];
+
+const BASELINE = { rev: 828000, profit: 88172 };
+let selectedId = "indonesia";
+let selectedCluster = "vatva";
+let currentStep = 1;
+let currency = "USD";
+let checkState = {};
+
+function setCurrency(c) {
+  currency = c;
+  document.getElementById('btn-usd').classList.toggle('active', c === 'USD');
+  document.getElementById('btn-inr').classList.toggle('active', c === 'INR');
+  recalcAll();
+}
+
+function fmtMoney(usd) {
+  const fx = parseFloat(document.getElementById('in-fx').value) || 92.9318;
+  const val = currency === 'INR' ? usd * fx : usd;
+  const sym = currency === 'INR' ? '₹' : '$';
+  const sign = val < 0 ? '-' : '';
+  return sign + sym + Math.abs(Math.round(val)).toLocaleString('en-US');
+}
+
+function fmtUnit(usd) {
+  const fx = parseFloat(document.getElementById('in-fx').value) || 92.9318;
+  if (currency === 'INR') return '₹' + Math.round(usd * fx).toLocaleString('en-US') + '/kg';
+  return '$' + usd.toFixed(2) + '/kg';
+}
+
+function syncVal(targetId, val) { document.getElementById(targetId).value = val; recalcAll(); }
+
+function showStep(n) {
+  currentStep = n;
+  document.querySelectorAll('.step-panel').forEach((el, i) => el.classList.toggle('active', i === n-1));
+  document.querySelectorAll('.step-btn').forEach((el, i) => el.classList.toggle('active', i === n-1));
+  document.getElementById('btn-prev').disabled = (n === 1);
+  document.getElementById('btn-next').disabled = (n === 6);
+  document.getElementById('step-indicator').textContent = `Step ${n} of 6 • Use ← / → arrow keys to navigate`;
+  const pf = document.getElementById('step-progress-fill'); if (pf) pf.style.width = ((n / 6) * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function stepDelta(d) { showStep(Math.max(1, Math.min(6, currentStep + d))); }
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') stepDelta(1);
+  if (e.key === 'ArrowLeft') stepDelta(-1);
+});
+
+document.addEventListener('mousemove', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+
+const kpiValues = {};
+function tweenText(elId, targetNum, formatter) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!isFinite(targetNum)) { el.textContent = formatter(targetNum); return; }
+  const startNum = (kpiValues[elId] !== undefined && isFinite(kpiValues[elId])) ? kpiValues[elId] : targetNum;
+  kpiValues[elId] = targetNum;
+  if (Math.abs(targetNum - startNum) < 0.01) { el.textContent = formatter(targetNum); return; }
+  const dur = 360, t0 = performance.now();
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = formatter(startNum + (targetNum - startNum) * eased);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function pulseKPIs() {
+  ['sum-market','sum-vol','sum-rev','sum-profit','sum-bep','sum-worst'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  });
+}
+
+function clearPresets() { document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active')); }
+
+function setWeights(s, g, u, a, btnId) {
+  document.getElementById('w-size').value = s;
+  document.getElementById('w-grow').value = g;
+  document.getElementById('w-uv').value = u;
+  document.getElementById('w-acc').value = a;
+  clearPresets();
+  if (btnId) document.getElementById(btnId).classList.add('active');
+  recalcAll();
+}
+
+function selectMarket(id) {
+  selectedId = id;
+  const m = MARKETS.find(x => x.id === id);
+  document.getElementById('in-mkt-mt').value = m.importsMT;
+  recalcAll();
+}
+
+function applyCluster(cid) {
+  selectedCluster = cid;
+  const cl = CLUSTERS.find(x => x.id === cid);
+  const fx = parseFloat(document.getElementById('in-fx').value) || 92.9318;
+  const usdKg = cl.inrKg / fx;
+  document.getElementById('in-proc').value = usdKg.toFixed(2);
+  document.getElementById('sl-proc').value = usdKg.toFixed(2);
+  recalcAll();
+}
+
+function updateConv() {
+  const kg = parseFloat(document.getElementById('conv-kg').value) || 0;
+  const owf = parseFloat(document.getElementById('conv-owf').value) || 2.5;
+  const cottonMT = (kg / (owf / 100)) / 1000;
+  document.getElementById('conv-cotton').textContent = Math.round(cottonMT).toLocaleString() + ' MT cotton';
+  document.getElementById('conv-drums').textContent = `${Math.round(kg/25).toLocaleString()} × 25 kg UN-certified HDPE drums`;
+  document.getElementById('conv-fcl').textContent = (kg/15000).toFixed(2) + ' FCL';
+}
+
+function scoreMarket(m, ws, wg, wu, wa) {
+  const tot = ws + wg + wu + wa || 1;
+  return (m.size*ws + m.grow*wg + m.uvScore*wu + m.acc*wa) / tot;
+}
+
+function renderRivals(wldExp) {
+  document.getElementById('rival-bars').innerHTML = RIVALS.map((r, i) => {
+    const share = (r.exp / (wldExp || 1520)) * 100;
+    return `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+          <span><strong>${r.name}</strong> <span class="muted">— ${r.note}</span></span>
+          <span><strong>$${r.exp.toFixed(1)}M</strong> (${share.toFixed(1)}%) &middot; ESI <strong>${r.esi}%</strong></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, r.esi)}%;background:${i===0?'var(--magenta)':'var(--cyan)'};"></div></div>
+      </div>`;
+  }).join('');
+
+  if (!document.getElementById('esi-inputs').dataset.init) {
+    document.getElementById('esi-inputs').dataset.init = "1";
+    document.getElementById('esi-inputs').innerHTML = RIVALS.map((r, i) => `
+      <div style="background:var(--indigo);padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:0.78rem;">
+        <div style="font-weight:700;color:var(--gold);">${r.name.split(' ')[0]} ESI (%)</div>
+        <input type="number" value="${r.esi}" min="0" max="100" style="width:100%;margin-top:4px;padding:3px 6px;background:#090b17;color:var(--pearl);border:1px solid var(--border);border-radius:4px;" oninput="RIVALS[${i}].esi=parseFloat(this.value)||0;renderRivals(parseFloat(document.getElementById('in-wld-exp').value))">
+      </div>`).join('');
+  }
+}
+
+function renderScorecardSVG(scored) {
+  const W = 540, H = 210, padL = 95, padR = 20, padT = 24, padB = 26;
+  const plotW = W - padL - padR, rowH = (H - padT - padB) / scored.length;
+  let bars = '';
+  scored.forEach((m, i) => {
+    const y = padT + i * rowH;
+    const scCur = m.score;
+    const scGro = scoreMarket(m, 15, 45, 20, 20);
+    const scRsk = scoreMarket(m, 20, 15, 15, 50);
+    const w1 = (scCur / 5) * plotW, w2 = (scGro / 5) * plotW, w3 = (scRsk / 5) * plotW;
+    bars += `<text x="${padL-8}" y="${y+16}" text-anchor="end" font-size="11" font-weight="${m.id===selectedId?'700':'500'}" fill="#f8fafc">${m.name}</text>`;
+    bars += `<rect x="${padL}" y="${y+2}" width="${w1}" height="7" rx="3" fill="#f472b6"><title>Current: ${scCur.toFixed(2)}</title></rect>`;
+    bars += `<rect x="${padL}" y="${y+10}" width="${w2}" height="7" rx="3" fill="#5eead4"><title>Growth: ${scGro.toFixed(2)}</title></rect>`;
+    bars += `<rect x="${padL}" y="${y+18}" width="${w3}" height="7" rx="3" fill="#f5b971"><title>Risk-Averse: ${scRsk.toFixed(2)}</title></rect>`;
+    bars += `<text x="${padL+w1+5}" y="${y+9}" font-size="9.5" font-weight="700" fill="#f472b6">${scCur.toFixed(2)}</text>`;
+  });
+  document.getElementById('scorecard-svg').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
+      <g font-size="10" fill="#9ca3af">
+        <rect x="${padL}" y="5" width="10" height="7" rx="2" fill="#f472b6"/><text x="${padL+14}" y="12">Current Weights</text>
+        <rect x="${padL+115}" y="5" width="10" height="7" rx="2" fill="#5eead4"/><text x="${padL+129}" y="12">Growth-Seeking</text>
+        <rect x="${padL+235}" y="5" width="10" height="7" rx="2" fill="#f5b971"/><text x="${padL+249}" y="12">Risk-Averse</text>
+      </g>
+      ${bars}
+    </svg>`;
+}
+
+function renderBEPChart(feasVol, price, varCost, fixed, bep) {
+  const maxV = Math.max(feasVol * 1.4, isFinite(bep) ? bep * 1.35 : 220000, 150000);
+  const maxY = Math.max(maxV * price, fixed + maxV * varCost) * 1.05;
+  const W = 540, H = 260, pL = 68, pR = 24, pT = 22, pB = 34;
+  const pw = W - pL - pR, ph = H - pT - pB;
+  const sx = v => pL + (v / maxV) * pw;
+  const sy = y => pT + ph - (y / maxY) * ph;
+
+  const revEnd = sx(maxV) + ',' + sy(maxV * price);
+  const costStart = sx(0) + ',' + sy(fixed);
+  const costEnd = sx(maxV) + ',' + sy(fixed + maxV * varCost);
+  const fx = sx(feasVol), fyRev = sy(feasVol * price), fyCost = sy(fixed + feasVol * varCost);
+
+  let bepMarker = '';
+  if (isFinite(bep) && bep > 0 && bep <= maxV) {
+    const bx = sx(bep), by = sy(bep * price);
+    bepMarker = `
+      <line x1="${bx}" y1="${by}" x2="${bx}" y2="${pT+ph}" stroke="#f5b971" stroke-dasharray="4 3" stroke-width="1.5"/>
+      <circle cx="${bx}" cy="${by}" r="5.5" fill="#f5b971" stroke="#070812" stroke-width="2"/>
+      <text x="${bx}" y="${by-10}" text-anchor="middle" font-size="10" font-weight="700" fill="#f5b971">BEP: ${Math.round(bep).toLocaleString()} kg</text>`;
+  }
+
+  document.getElementById('bep-svg').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
+      <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT+ph}" stroke="rgba(217,70,143,0.35)"/>
+      <line x1="${pL}" y1="${pT+ph}" x2="${W-pR}" y2="${pT+ph}" stroke="rgba(217,70,143,0.35)"/>
+      <polyline points="${pL},${pT+ph} ${revEnd}" fill="none" stroke="#5eead4" stroke-width="2.5"/>
+      <polyline points="${costStart} ${costEnd}" fill="none" stroke="#fda4af" stroke-width="2.5"/>
+      <line x1="${fx}" y1="${Math.min(fyRev,fyCost)}" x2="${fx}" y2="${pT+ph}" stroke="#f5b971" stroke-dasharray="3 3" stroke-width="1.5"/>
+      <circle cx="${fx}" cy="${fyRev}" r="5" fill="#5eead4" stroke="#070812" stroke-width="2"/>
+      <circle cx="${fx}" cy="${fyCost}" r="5" fill="#fda4af" stroke="#070812" stroke-width="2"/>
+      <text x="${fx}" y="${pT+ph+14}" text-anchor="middle" font-size="10" font-weight="700" fill="#f8fafc">Y1: ${Math.round(feasVol).toLocaleString()} kg</text>
+      ${bepMarker}
+      <text x="${W-pR}" y="${sy(maxV*price)-5}" text-anchor="end" font-size="10" font-weight="700" fill="#5eead4">Revenue</text>
+      <text x="${W-pR}" y="${sy(fixed+maxV*varCost)+12}" text-anchor="end" font-size="10" font-weight="700" fill="#fda4af">Total Cost</text>
+      <text x="${pL-6}" y="${sy(fixed)+3}" text-anchor="end" font-size="9.5" fill="#9ca3af">Fixed</text>
+      <text x="${pL-6}" y="${pT+8}" text-anchor="end" font-size="9.5" fill="#9ca3af">${fmtMoney(maxY)}</text>
+      <text x="${pL-6}" y="${pT+ph}" text-anchor="end" font-size="9.5" fill="#9ca3af">0</text>
+    </svg>`;
+}
+
+function toggleCheck(key) { checkState[key] = !checkState[key]; renderChecklist(); }
+
+function renderChecklist() {
+  const cur = MARKETS.find(x => x.id === selectedId);
+  let done = 0;
+  document.getElementById('checklist-box').innerHTML = cur.checks.map((txt, i) => {
+    const key = cur.id + '_' + i;
+    const isDone = !!checkState[key];
+    if (isDone) done++;
+    return `<label class="check-item ${isDone ? 'done' : ''}"><input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${key}')"><span style="font-size:0.86rem;">${txt}</span></label>`;
+  }).join('');
+  const pct = Math.round((done / cur.checks.length) * 100);
+  document.getElementById('ready-pct').textContent = pct + '%';
+  document.getElementById('ready-bar').style.width = pct + '%';
+}
+
+function recalcAll() {
+  const indExp = parseFloat(document.getElementById('in-ind-exp').value) || 0;
+  const wldExp = parseFloat(document.getElementById('in-wld-exp').value) || 1;
+  const allShare = parseFloat(document.getElementById('in-all-share').value) || 1.7532;
+  const indShare = (indExp / wldExp) * 100;
+  const rca = indShare / allShare;
+  document.getElementById('out-ind-share').textContent = indShare.toFixed(2) + '%';
+  document.getElementById('out-rca').textContent = rca.toFixed(2);
+  const rcaTag = document.getElementById('out-rca-tag');
+  rcaTag.textContent = rca >= 1 ? 'Global Leader' : 'No RCA (< 1)';
+  rcaTag.className = 'sum-val ' + (rca >= 1 ? 'pos' : 'neg');
+  renderRivals(wldExp);
+
+  const ws = parseFloat(document.getElementById('w-size').value);
+  const wg = parseFloat(document.getElementById('w-grow').value);
+  const wu = parseFloat(document.getElementById('w-uv').value);
+  const wa = parseFloat(document.getElementById('w-acc').value);
+  document.getElementById('lbl-w-size').textContent = ws;
+  document.getElementById('lbl-w-grow').textContent = wg;
+  document.getElementById('lbl-w-uv').textContent = wu;
+  document.getElementById('lbl-w-acc').textContent = wa;
+
+  const scored = MARKETS.map(m => ({ ...m, score: scoreMarket(m, ws, wg, wu, wa) })).sort((a,b) => b.score - a.score);
+  document.getElementById('market-cards').innerHTML = scored.map((m, idx) => `
+    <div class="mkt-card ${m.id === selectedId ? 'selected' : ''}" onclick="selectMarket('${m.id}')">
+      ${idx === 0 ? '<span class="mkt-tag">#1 Leader</span>' : ''}
+      <div class="sum-label">Rank #${idx+1}</div>
+      <div style="font-weight:800;font-size:1.02rem;margin:2px 0;">${m.name}</div>
+      <div class="mkt-score">${m.score.toFixed(2)} <span style="font-size:0.75rem;color:var(--muted);">/ 5.0</span></div>
+      <div class="muted" style="margin-top:6px;font-size:0.76rem;">
+        Imp $${m.imp2024.toFixed(1)}M &middot; CAGR ${m.cagr>0?'+':''}${m.cagr}%<br/>
+        UV $${m.uv.toFixed(2)}/kg &middot; Acc ${m.acc}/5
+      </div>
+    </div>`).join('');
+
+  const topGrow = [...MARKETS].sort((a,b)=>scoreMarket(b,15,45,20,20)-scoreMarket(a,15,45,20,20))[0];
+  const topRisk = [...MARKETS].sort((a,b)=>scoreMarket(b,20,15,15,50)-scoreMarket(a,20,15,15,50))[0];
+  document.getElementById('robustness-note').innerHTML =
+    `<strong>Robustness Check:</strong> Current #1 = <strong>${scored[0].name}</strong> (${scored[0].score.toFixed(2)}) &bull; Growth-Seeking #1 = <strong>${topGrow.name}</strong> &bull; Risk-Averse #1 = <strong>${topRisk.name}</strong> (tied with Bangladesh at 4.10).`;
+  renderScorecardSVG(scored);
+
+  const cur = MARKETS.find(x => x.id === selectedId);
+  const curRank = scored.findIndex(x => x.id === selectedId) + 1;
+  document.getElementById('deep-mkt-name').textContent = cur.name;
+  document.getElementById('deep-mkt-body').innerHTML = `
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div><div class="sum-label">2024 HS 320416 Imports</div><div class="sum-val">$${cur.imp2024.toFixed(1)}M</div></div>
+      <div><div class="sum-label">5-Year Import CAGR</div><div class="sum-val ${cur.cagr>=0?'pos':'neg'}">${cur.cagr>0?'+':''}${cur.cagr.toFixed(2)}%</div></div>
+      <div><div class="sum-label">2024 Import Unit Value</div><div class="sum-val">$${cur.uv.toFixed(2)}/kg</div></div>
+      <div><div class="sum-label">India Current Share</div><div class="sum-val">${cur.indShare.toFixed(1)}%</div></div>
+    </div>
+    <p class="muted"><strong>Tariff Edge:</strong> ${cur.tariff}</p>`;
+
+  const wkKg = parseFloat(document.getElementById('in-wk-kg').value) || 0;
+  const wks = parseFloat(document.getElementById('in-wks').value) || 0;
+  const buVol = wkKg * wks;
+  const mktMT = parseFloat(document.getElementById('in-mkt-mt').value) || 0;
+  const sharePct = parseFloat(document.getElementById('in-share-pct').value) || 0;
+  const tdVol = mktMT * 1000 * (sharePct / 100);
+  const feasVol = Math.min(buVol, tdVol);
+  const capPct = buVol > 0 ? (feasVol / buVol) * 100 : 0;
+  const fclCount = (feasVol / 15000).toFixed(1);
+
+  document.getElementById('vol-mkt-name').textContent = cur.name;
+  document.getElementById('out-bu-vol').textContent = Math.round(buVol).toLocaleString() + ' kg';
+  document.getElementById('out-bu-drums').textContent = `At 25 kg/drum, ${Math.round(buVol).toLocaleString()} kg/yr = ${Math.round(buVol/25).toLocaleString()} UN-certified HDPE drums/yr.`;
+  document.getElementById('out-td-vol').textContent = Math.round(tdVol).toLocaleString() + ' kg';
+  document.getElementById('out-feas-vol').textContent = Math.round(feasVol).toLocaleString() + ' kg';
+
+  const binding = tdVol < buVol ? 'Top-Down Market Cap (Demand-Paced)' : 'Bottom-Up Plant Capacity (Supply-Paced)';
+  const maxV = Math.max(buVol, tdVol, 1);
+  document.getElementById('vol-gauge').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:4px;">
+      <span><strong>Binding Constraint:</strong> <span class="pill blu">${binding}</span></span>
+      <span><strong>Year 1 Load:</strong> ~${fclCount} × 20ft FCL containers (${capPct.toFixed(1)}% of partner capacity)</span>
+    </div>
+    <div style="margin-top:8px;font-size:0.8rem;">Bottom-Up Capacity (${Math.round(buVol).toLocaleString()} kg)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(buVol/maxV)*100}%;background:var(--magenta);"></div></div>
+    <div style="margin-top:8px;font-size:0.8rem;">Top-Down Market Cap (${Math.round(tdVol).toLocaleString()} kg)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(tdVol/maxV)*100}%;background:var(--gold);"></div></div>`;
+
+  const fx = parseFloat(document.getElementById('in-fx').value) || 92.9318;
+  document.getElementById('cluster-cards').innerHTML = CLUSTERS.map(cl => {
+    const usdKg = cl.inrKg / fx;
+    return `
+      <div class="cluster-card ${cl.id === selectedCluster ? 'active' : ''}" onclick="applyCluster('${cl.id}')">
+        <div style="font-weight:700;font-size:0.88rem;">${cl.name}</div>
+        <div class="muted" style="font-size:0.76rem;margin:2px 0;">${cl.spec}</div>
+        <div style="font-weight:800;color:var(--gold);margin-top:4px;">$${usdKg.toFixed(2)}/kg</div>
+        <div class="muted" style="font-size:0.74rem;">₹${cl.inrKg}/kg &middot; 25 kg HDPE drum</div>
+      </div>`;
+  }).join('');
+
+  const price = parseFloat(document.getElementById('in-price').value) || 0;
+  const proc = parseFloat(document.getElementById('in-proc').value) || 0;
+  const log = parseFloat(document.getElementById('in-log').value) || 0;
+  const varCost = proc + log;
+  const cm = price - varCost;
+  const fixed = parseFloat(document.getElementById('in-fixed').value) || 0;
+  const rev = feasVol * price;
+  const profit = (feasVol * cm) - fixed;
+  const bep = cm > 0 ? fixed / cm : Infinity;
+
+  document.getElementById('out-cm').textContent = `$${cm.toFixed(2)} / kg (₹${Math.round(cm*fx).toLocaleString()} / kg)`;
+  document.getElementById('out-bep-detail').textContent = isFinite(bep) ? Math.round(bep).toLocaleString() + ' kg / year' : 'Unreachable (CM ≤ 0)';
+
+  const pTot = Math.max(price, varCost, 1);
+  document.getElementById('unit-waterfall').innerHTML = `
+    <div class="sum-label">Per-kg Cost Structure (${fmtUnit(price)} Selling Price)</div>
+    <div style="display:flex;height:18px;border-radius:6px;overflow:hidden;margin-top:5px;border:1px solid var(--border);">
+      <div style="width:${(proc/pTot)*100}%;background:#d9468f;" title="Procurement: ${fmtUnit(proc)}"></div>
+      <div style="width:${(log/pTot)*100}%;background:#f5b971;" title="Drums & Freight: ${fmtUnit(log)}"></div>
+      <div style="width:${Math.max(0,(cm/pTot)*100)}%;background:#5eead4;" title="Contribution Margin: ${fmtUnit(cm)}"></div>
+    </div>
+    <div class="muted" style="font-size:0.75rem;margin-top:4px;">
+      <span style="color:#f472b6;font-weight:700;">■ Procurement ${(proc/pTot*100).toFixed(0)}%</span> &nbsp;
+      <span style="color:#f5b971;font-weight:700;">■ Drums/Freight ${(log/pTot*100).toFixed(0)}%</span> &nbsp;
+      <span style="color:#5eead4;font-weight:700;">■ Margin ${(Math.max(0,cm)/pTot*100).toFixed(1)}%</span>
+    </div>`;
+
+  renderBEPChart(feasVol, price, varCost, fixed, bep);
+
+  const sp = (parseFloat(document.getElementById('sh-price').value) || 0) / 100;
+  const sv = (parseFloat(document.getElementById('sh-vol').value) || 0) / 100;
+  const sc = (parseFloat(document.getElementById('sh-cost').value) || 0) / 100;
+
+  const scenarios = [
+    { name:"Base Case", p:0, v:0, c:0 },
+    { name:"Stress 1: H-Acid / VS Spike & Price Cut (P-10%, C+10%)", p:-0.10, v:0, c:0.10 },
+    { name:"Stress 2: Apparel Export Slowdown (P-5%, V-25%, C+5%)", p:-0.05, v:-0.25, c:0.05 },
+    { name:`Stress 3: Custom Worst Case (P${Math.round(sp*100)}%, V${Math.round(sv*100)}%, C+${Math.round(sc*100)}%)`, p:sp, v:sv, c:sc }
+  ];
+
+  let worstProfit = Infinity;
+  document.getElementById('stress-tbody').innerHTML = scenarios.map(s => {
+    const sCM = price*(1+s.p) - varCost*(1+s.c);
+    const sVol = feasVol*(1+s.v);
+    const sProf = (sVol * sCM) - fixed;
+    if (sProf < worstProfit) worstProfit = sProf;
+    return `<tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${Math.round(sVol).toLocaleString()} kg</td>
+      <td>${fmtUnit(sCM)}</td>
+      <td class="num"><span class="pill ${sProf >= 0 ? 'grn' : 'red'}">${fmtMoney(sProf)}</span></td>
+      <td>${sProf >= 0 ? 'Profitable' : 'Loss — Hedge Required'}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('acc-mkt-name').textContent = cur.name;
+  document.getElementById('acc-details').innerHTML = `
+    <p><strong>India Tariff Position:</strong> ${cur.tariff}</p>
+    <p><strong>Key Rival Tariffs:</strong> ${cur.rivals}</p>
+    <p><strong>Critical NTMs (TBT / Chemical / Env):</strong> ${cur.ntms}</p>`;
+  document.getElementById('acc-route').innerHTML = `
+    <p><strong>Primary Route:</strong> ${cur.route}</p>
+    <p><strong>Fallback Strategy:</strong> ${cur.fallback}</p>`;
+  renderChecklist();
+
+  document.getElementById('sum-market').textContent = cur.name;
+  document.getElementById('sum-mkt-sub').textContent = `Rank #${curRank} • Score ${scored[curRank-1].score.toFixed(2)}/5`;
+  tweenText('sum-vol', feasVol, v => Math.round(v).toLocaleString() + ' kg');
+  document.getElementById('sum-vol-sub').textContent = tdVol < buVol ? 'Top-down capped' : 'Supply capped';
+  tweenText('sum-rev', rev, v => fmtMoney(v));
+  const dRev = rev - BASELINE.rev;
+  document.getElementById('sum-rev-delta').textContent = Math.abs(dRev) < 50 ? 'Baseline' : `${dRev>0?'+':''}${fmtMoney(dRev)} vs base`;
+
+  const pEl = document.getElementById('sum-profit');
+  tweenText('sum-profit', profit, v => fmtMoney(v));
+  pEl.className = 'sum-val ' + (profit >= 0 ? 'pos' : 'neg');
+  const dProf = profit - BASELINE.profit;
+  document.getElementById('sum-prof-delta').textContent = Math.abs(dProf) < 50 ? 'Baseline' : `${dProf>0?'+':''}${fmtMoney(dProf)} vs base`;
+
+  tweenText('sum-bep', bep, v => isFinite(v) ? Math.round(v).toLocaleString() + ' kg' : 'N/A');
+  document.getElementById('sum-bep-sub').textContent = isFinite(bep) && feasVol > 0 ? `${((bep/feasVol)*100).toFixed(1)}% of Y1 vol.` : 'Unreachable';
+
+  const wEl = document.getElementById('sum-worst');
+  tweenText('sum-worst', worstProfit, v => fmtMoney(v));
+  wEl.className = 'sum-val ' + (worstProfit >= 0 ? 'pos' : 'neg');
+  pulseKPIs();
+}
+
+function resetDefaults() { location.reload(); }
+
+window.addEventListener('DOMContentLoaded', () => {
+  setCurrency('USD');
+  updateConv();
+  showStep(1);
+});
+</script>
+</body>
+</html>
